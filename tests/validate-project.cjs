@@ -24,16 +24,16 @@ assert.equal(catalog.length, 74, "O catálogo deve conter os 74 documentos regis
 for (const entry of catalog) {
   assert.ok(entry.name && entry.url && entry.subject && entry.kind, "Cada documento deve ter metadados.");
   assert.ok(entry.class === null || (entry.class >= 1 && entry.class <= 6), "Classe fora do intervalo esperado: " + entry.name);
-  const file = localPath(entry.url, "dados/acervoPDF.js");
+  const file = localPath(entry.url, "index.html");
   assert.ok(file && fs.existsSync(file), "PDF em falta: " + entry.url);
 }
 
 const sw = read("service-worker.js");
-const coreMatch = sw.match(/const CORE_ASSETS\\s*=\\s*\\[([\\s\\S]*?)\\];/);
+const coreMatch = sw.match(/const CORE_ASSETS\s*=\s*\[([\s\S]*?)\];/);
 assert.ok(coreMatch, "Não foi possível ler CORE_ASSETS do service worker.");
 const coreAssets = [...coreMatch[1].matchAll(/["']([^"']+)["']/g)].map(match => match[1]);
 for (const asset of coreAssets) {
-  const file = localPath(asset, "service-worker.js");
+  const file = localPath(asset, "index.html");
   assert.ok(file && fs.existsSync(file), "Recurso essencial em falta no cache inicial: " + asset);
 }
 
@@ -49,11 +49,11 @@ function walk(dir) {
 walk(root);
 for (const htmlFile of htmlFiles) {
   const html = read(htmlFile);
-  for (const match of html.matchAll(/(?:src|href)\\s*=\\s*["']([^"']+)["']/gi)) {
+  for (const match of html.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']/gi)) {
     const file = localPath(match[1], htmlFile);
     if (file) assert.ok(fs.existsSync(file), "Ligação local quebrada em " + htmlFile + ": " + match[1]);
   }
-  for (const match of html.matchAll(/<script(?![^>]*\\bsrc\\s*=)[^>]*>([\\s\\S]*?)<\\/script>/gi)) {
+  for (const match of html.matchAll(/<script(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/gi)) {
     if (match[1].trim()) new vm.Script(match[1], { filename: htmlFile + " inline script" });
   }
 }
@@ -63,14 +63,14 @@ for (const file of ["js/vunongue.js", "dados/acervoPDF.js", "dados/BaseConhecime
 }
 
 const ai = read("js/vunongue.js");
-assert.match(ai, /mathProblemSignal/, "A VUNONGUE deve detectar problemas matemáticos sem depender da palavra Matemática.");
-assert.match(ai, /detectedGrade/, "A VUNONGUE deve reconhecer a classe indicada.");
-assert.match(ai, /pdfjsLib\\.getDocument/, "A VUNONGUE deve abrir o manual PDF seleccionado.");
-assert.match(ai, /Página \\+x\\.page/, "A resposta deve identificar a página dos excertos.");
+assert.ok(ai.includes("mathProblemSignal"), "A VUNONGUE deve detectar problemas matemáticos sem depender da palavra Matemática.");
+assert.ok(ai.includes("detectedGrade"), "A VUNONGUE deve reconhecer a classe indicada.");
+assert.ok(ai.includes("pdfjsLib.getDocument"), "A VUNONGUE deve abrir o manual PDF seleccionado.");
+assert.ok(ai.includes('"Página "+x.page'), "A resposta deve identificar a página dos excertos.");
 
 const manifest = JSON.parse(read("manifest.json"));
 for (const icon of manifest.icons || []) {
-  const file = localPath(icon.src, "manifest.json");
+  const file = localPath(icon.src, "index.html");
   assert.ok(file && fs.existsSync(file), "Ícone do manifesto em falta: " + icon.src);
 }
 
