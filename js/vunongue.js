@@ -77,7 +77,9 @@ async function searchSchoolLibrary(question){
  const gradeWords={primeira:1,segunda:2,terceira:3,quarta:4,quinta:5,sexta:6};
  const detectedGrade=classMatch?(Number(classMatch[1])||gradeWords[normalize(classMatch[2])]):null;
  if(!detectedGrade)return {text:"Posso consultar os manuais da biblioteca. Para escolher o livro correcto, indica a classe (1.ª a 6.ª) e, se possível, a disciplina. Exemplo: «Na 4.ª classe, em Matemática, explica as fracções».",source:"Biblioteca escolar · pedido de classe"};
- const grade=detectedGrade;
+ const hintedDoc=catalogue.find(d=>q.includes(normalize(d.name)));
+ const grade=detectedGrade||(hintedDoc&&hintedDoc.class);
+ if(!grade)return {text:"Posso consultar os manuais da biblioteca. Para escolher o livro correcto, indica a classe (1.ª a 6.ª) e, se possível, a disciplina. Exemplo: «Na 4.ª classe, em Matemática, explica as fracções».",source:"Biblioteca escolar · pedido de classe"};
  const subjects=[
   {name:"Matemática",keys:["matematica","mat","conta","numero","frac","multiplica","divis","somar","subtrair","geometria"]},
   {name:"Língua Portuguesa",keys:["portugues","lingua","leitura","gramatica","texto","verbo","substantivo","adjectivo"]},
@@ -90,9 +92,9 @@ async function searchSchoolLibrary(question){
   {name:"Educação Física",keys:["educacao fisica","fisica","desporto","exercicio fisico"]},
   {name:"Educação Plástica",keys:["educacao plastica","plasticas","desenho","pintura"]}
  ];
- const subject=subjects.find(s=>s.keys.some(k=>q.includes(normalize(k))));
+ const subject=hintedDoc?{name:hintedDoc.subject}:subjects.find(s=>s.keys.some(k=>q.includes(normalize(k))));
  if(!subject)return {text:"Já identifiquei a "+grade+".ª classe. Diz-me também a disciplina para eu procurar no manual certo: Matemática, Língua Portuguesa, Ciências da Natureza ou outra disciplina do teu programa.",source:"Biblioteca escolar · selecção de disciplina"};
- const candidates=catalogue.filter(d=>d.class===grade&&normalize(d.subject)===normalize(subject.name)).sort((a,b)=>(a.kind==="manual"?0:1)-(b.kind==="manual"?0:1));
+ const candidates=hintedDoc?[hintedDoc]:catalogue.filter(d=>d.class===grade&&normalize(d.subject)===normalize(subject.name)).sort((a,b)=>(a.kind==="manual"?0:1)-(b.kind==="manual"?0:1));
  if(!candidates.length)return {text:"Não encontrei um manual identificado de "+subject.name+" para a "+grade+".ª classe na biblioteca. Posso procurar nos programas curriculares disponíveis, se quiseres.",source:"Biblioteca escolar · sem correspondência exacta"};
  if(!window.pdfjsLib)return {text:"Encontrei o documento "+candidates[0].name+", mas o leitor PDF ainda não está disponível. Liga-te à Internet e tenta novamente.",source:"Biblioteca escolar · "+candidates[0].name};
  const doc=candidates[0];
