@@ -73,7 +73,7 @@ async function searchSchoolLibrary(question){
  const catalogue=window.ACERVO_PDF;
  if(!Array.isArray(catalogue)||!catalogue.length)return null;
  const q=normalize(question);
- const classMatch=q.match(/\\b([1-6])\\s*(?:a|ª|a classe|ª classe|classe)\\b/);
+ const classMatch=q.match(/\b([1-6])\s*(?:a|ª|a classe|ª classe|classe)\b/);
  if(!classMatch)return {text:"Posso consultar os manuais da biblioteca. Para escolher o livro correcto, indica a classe (1.ª a 6.ª) e, se possível, a disciplina. Exemplo: «Na 4.ª classe, em Matemática, explica as fracções».",source:"Biblioteca escolar · pedido de classe"};
  const grade=Number(classMatch[1]);
  const subjects=[
@@ -100,7 +100,7 @@ async function searchSchoolLibrary(question){
   const maxPages=Math.min(pdf.numPages,180);
   for(let p=1;p<=maxPages;p++){
    const page=await pdf.getPage(p);const content=await page.getTextContent();
-   const text=content.items.map(x=>x.str).join(" ").replace(/\\s+/g," ").trim();
+   const text=content.items.map(x=>x.str).join(" ").replace(/\s+/g," ").trim();
    if(!text)continue;
    const sentences=(text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[text]);
    for(const sentence of sentences){
@@ -112,7 +112,7 @@ async function searchSchoolLibrary(question){
    if(p%15===0)$("mode").textContent="A procurar no manual · página "+p+"/"+maxPages;
   }
   if(!best.length)return {text:"Consultei o manual "+doc.name+" da "+grade+".ª classe, mas não encontrei um excerto suficientemente relacionado com a pergunta. Tenta indicar o nome do capítulo ou reformular a pergunta.",source:"Manual consultado · "+doc.name};
-  return {text:"Encontrei estes excertos no manual "+doc.name+" ("+subject.name+", "+grade+".ª classe):\\n\\n"+best.map(x=>"Página "+x.page+": "+x.text).join("\\n\\n")+"\\n\\nPosso agora explicar estes trechos e criar exercícios com base neles. Se a pergunta exigir uma interpretação que não esteja explícita no excerto, vou assinalar essa limitação.",source:"Biblioteca do Menongue Educa · "+doc.name+" · páginas "+best.map(x=>x.page).join(", ")};
+  return {text:"Encontrei estes excertos no manual "+doc.name+" ("+subject.name+", "+grade+".ª classe):\n\n"+best.map(x=>"Página "+x.page+": "+x.text).join("\n\n")+"\n\nPosso agora explicar estes trechos e criar exercícios com base neles. Se a pergunta exigir uma interpretação que não esteja explícita no excerto, vou assinalar essa limitação.",source:"Biblioteca do Menongue Educa · "+doc.name+" · páginas "+best.map(x=>x.page).join(", ")};
  }catch(err){return {text:"Encontrei "+doc.name+" na biblioteca, mas não consegui abrir o PDF. Verifica a ligação à Internet ou se o documento já foi guardado para utilização offline.",source:"Biblioteca escolar · erro de leitura"};}
 }
 form.addEventListener("submit",async(event)=>{
