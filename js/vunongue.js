@@ -73,10 +73,9 @@ async function searchSchoolLibrary(question){
  const catalogue=window.ACERVO_PDF;
  if(!Array.isArray(catalogue)||!catalogue.length)return null;
  const q=normalize(question);
- const classMatch=q.match(/(?:\\b([1-6])\\s*\\.?\\s*(?:ª|a|a\\s+classe|ª\\s+classe|classe)\\b|\\b(primeira|segunda|terceira|quarta|quinta|sexta)\\s+classe\\b)/i);
+ const classMatch=q.match(/(?:\b([1-6])\s*\.?\s*(?:ª|a|a\s+classe|ª\s+classe|classe)\b|\b(primeira|segunda|terceira|quarta|quinta|sexta)\s+classe\b)/i);
  const gradeWords={primeira:1,segunda:2,terceira:3,quarta:4,quinta:5,sexta:6};
  const detectedGrade=classMatch?(Number(classMatch[1])||gradeWords[normalize(classMatch[2])]):null;
- if(!detectedGrade)return {text:"Posso consultar os manuais da biblioteca. Para escolher o livro correcto, indica a classe (1.ª a 6.ª) e, se possível, a disciplina. Exemplo: «Na 4.ª classe, em Matemática, explica as fracções».",source:"Biblioteca escolar · pedido de classe"};
  const hintedDoc=catalogue.find(d=>q.includes(normalize(d.name)));
  const grade=detectedGrade||(hintedDoc&&hintedDoc.class);
  if(!grade)return {text:"Posso consultar os manuais da biblioteca. Para escolher o livro correcto, indica a classe (1.ª a 6.ª) e, se possível, a disciplina. Exemplo: «Na 4.ª classe, em Matemática, explica as fracções».",source:"Biblioteca escolar · pedido de classe"};
