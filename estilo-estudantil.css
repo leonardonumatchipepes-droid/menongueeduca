@@ -6,7 +6,7 @@
   --me-destaque:#e8b86d;
 }
 html{scroll-behavior:smooth}
-body{background-color:var(--me-creme)!important;color:var(--me-texto)!important;font-family:Arial,"Segoe UI",sans-serif!important}
+body{background-image:none!important;background-color:var(--me-creme)!important;color:var(--me-texto)!important;font-family:Arial,"Segoe UI",sans-serif!important}
 header{background:var(--me-azul)!important;color:#fff!important;box-shadow:0 2px 9px rgba(40,70,90,.12)!important;border-bottom:3px solid var(--me-destaque)!important}
 header h1,header h2{ text-shadow:none!important;letter-spacing:.2px}
 nav,.navbar,.menu-nav{background:var(--me-azul-escuro)!important}
