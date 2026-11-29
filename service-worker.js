@@ -1,17 +1,19 @@
-const CACHE_NAME = "menongue-lite-v7";
+const CACHE_NAME = "menongue-lite-v8";
 const PDF_CACHE = "pdf-cache-v1";
 
 // 🔹 Apenas arquivos essenciais (APP leve)
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./estudar-sozinho.html",\n  "./leitor-pdf.html",
+  "./estudar-sozinho.html",
+  "./leitor-pdf.html",
   "./estilo-estudantil.css",
   "./jogos.html",
   "./estudo.html",
   "./ia.html",
   "./js/vunongue.js",
   "./dados/BaseConhecimentoIA.js",
+  "./dados/acervoPDF.js",
   "./historia.html",
   "./institucional.html",
 
