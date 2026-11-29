@@ -18,9 +18,7 @@ const CORE_ASSETS = [
   "./institucional.html",
 
   "./imagens/icon-192.png",
-  "./imagens/icon-512.png",
-  "./imagens/vunoNgue.png",
-  "./imagens/insignia.png",
+  "./imagens/icon-512.png",  "./imagens/insignia.png",
   "./imagens/logo.png",
   "./imagens/jogo.png",
   "./imagens/livro.png",
