@@ -80,6 +80,8 @@ form.addEventListener("submit",(event)=>{
 document.querySelectorAll("[data-q]").forEach(btn=>btn.addEventListener("click",()=>{input.value=btn.dataset.q;form.requestSubmit();}));
 window.addEventListener("offline",()=>{$("mode").textContent="Modo sem Internet · motor local activo";$("modeDetail").textContent="Não é necessária ligação para usar as funções locais disponíveis.";});
 window.addEventListener("online",()=>{$("mode").textContent="Ligação disponível · motor local activo";});
+const initialQuestion = new URLSearchParams(location.search).get("pergunta");
+if(initialQuestion){input.value=initialQuestion.slice(0,500);form.requestSubmit();}
 if(!window.BaseConhecimentoIA){$("mode").textContent="Base de conhecimento não carregada";$("modeDetail").textContent="Verifica o ficheiro dados/BaseConhecimentoIA.js.";}
 if("serviceWorker" in navigator && location.protocol!=="file:"){navigator.serviceWorker.register("./service-worker.js").catch(()=>{});}
 })();
