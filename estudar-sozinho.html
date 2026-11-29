@@ -81,10 +81,10 @@ document.getElementById("abrir").addEventListener("click",()=>{
  const h3=document.createElement("h3");h3.textContent="✏️ Vamos praticar";lesson.appendChild(h3);
  const q=document.createElement("p");q.textContent=t[2];lesson.appendChild(q);
  const input=document.createElement("input");input.id="resposta";input.placeholder="Escreve aqui a tua resposta";input.setAttribute("aria-label","A tua resposta");lesson.appendChild(input);
- const check=document.createElement("button");check.className="secondary";check.textContent="Ver a minha resposta";lesson.appendChild(check);
+ const check=document.createElement("button");check.className="secondary";check.textContent="Concluir tentativa";lesson.appendChild(check);
  const result=document.createElement("div");result.className="answer";result.id="resultado";lesson.appendChild(result);
- check.addEventListener("click",()=>{result.style.display="block";result.textContent="Muito bem por tentares! Compara a tua resposta com a explicação ou pede à VUNONGUE IA para te orientar. A resposta pode variar conforme a forma de resolver.";});
- const ai=document.createElement("a");ai.className="link";ai.href="ia.html?pergunta="+encodeURIComponent("Sou aluno da "+c+".ª classe. Estou a estudar "+disciplina.options[disciplina.selectedIndex].text+"; tema: "+t[0]+". Explica-me este tema de forma simples e ajuda-me a resolver este exercício: "+t[2]);ai.textContent="🤖 Quero aprofundar com a VUNONGUE IA";lesson.appendChild(ai);
+ check.addEventListener("click",()=>{result.style.display="block";result.textContent=input.value.trim()?"Registámos a tua tentativa. Para corrigir e compreender a resolução passo a passo, pede ajuda à VUNONGUE IA.":"Escreve primeiro a tua resposta. Depois podes pedir ajuda à VUNONGUE IA.";});
+ const ai=document.createElement("a");ai.className="link";ai.href="ia.html?pergunta="+encodeURIComponent("Sou aluno da "+c+".ª classe. Estou a estudar "+disciplina.options[disciplina.selectedIndex].text+"; tema: "+t[0]+". Explica-me este tema de forma simples e ajuda-me a resolver este exercício: "+t[2]);ai.textContent="🤖 Quero aprofundar com a VUNONGUE IA";lesson.appendChild(ai);\n const more=document.createElement("a");more.className="link";more.style.marginLeft="8px";more.href="ia.html?pergunta="+encodeURIComponent("Cria mais 5 exercícios diferentes, adequados à "+c+".ª classe, sobre "+t[0]+" em "+disciplina.options[disciplina.selectedIndex].text+". Apresenta um exercício de cada vez, espera pela minha resposta, corrige e explica.");more.textContent="Gerar mais exercícios";lesson.appendChild(more);
 });
 </script>
 </body></html>
