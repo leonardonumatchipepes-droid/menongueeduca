@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-AO">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#356b9b">
+<title>Leitor Inteligente de PDFs — Menongue Educa</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="estilo-estudantil.css?v=2">
+<style>
+body{margin:0;background:#fbfaf5;color:#344252;font-family:Arial,"Segoe UI",sans-serif}
+header{padding:18px 16px;text-align:center;background:#356b9b;color:#fff}
+header h1{margin:0 0 6px;font-size:1.45rem;color:#fff}header p{margin:0;font-size:.94rem}
+main{width:min(960px,94%);margin:20px auto 36px}
+.panel{background:#fff;border:1px solid #e5e9e5;border-radius:15px;padding:17px;margin-bottom:15px;box-shadow:0 4px 14px #304a5c10}
+label{display:block;font-weight:700;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d7e0e3;border-radius:9px;font:inherit;background:#fff;color:#344252}
+button,.link{display:inline-block;border:0;border-radius:10px;padding:11px 15px;background:#356b9b;color:#fff;text-decoration:none;font-weight:700;cursor:pointer;margin:7px 5px 0 0}
+button.secondary{background:#6b9b78}button:disabled{opacity:.5;cursor:not-allowed}
+.muted,.status{color:#718096;font-size:.9rem;line-height:1.5}.status{padding:10px;background:#f3f7f2;border-radius:9px;margin-top:10px}
+#summary{white-space:pre-wrap;line-height:1.6}#exercises li{margin:10px 0;line-height:1.5}.pill{display:inline-block;background:#e8f1e8;padding:5px 9px;border-radius:20px;font-size:.8rem;margin:3px}
+.hidden{display:none!important}.actions{display:flex;flex-wrap:wrap;gap:5px}.warning{background:#fff7e8;border-left:4px solid #e8b86d;padding:10px;border-radius:7px}
+@media(max-width:600px){.panel{padding:14px}header h1{font-size:1.2rem}}
+</style>
+</head>
+<body>
+<header><h1>📚 LEITOR INTELIGENTE DE PDFs</h1><p>Transforma os teus manuais em materiais de aprendizagem.</p></header>
+<main>
+<section class="panel">
+<h2>1. Abrir documento</h2>
+<p class="muted">Escolhe um PDF guardado no teu telemóvel ou computador. O ficheiro é processado neste dispositivo e não é enviado automaticamente para um servidor.</p>
+<label for="pdfFile">Documento PDF</label><input id="pdfFile" type="file" accept="application/pdf,.pdf">
+<div class="status" id="status" aria-live="polite">Aguarda a selecção de um documento.</div>
+<div class="warning muted">A leitura de PDFs com texto seleccionável está disponível nesta versão. Documentos digitalizados como imagens precisam de OCR, que será acrescentado numa etapa própria. Documentos muito grandes podem exigir processamento por partes.</div>
+<label for="grade">Classe</label><select id="grade"><option>1.ª classe</option><option>2.ª classe</option><option>3.ª classe</option><option>4.ª classe</option><option>5.ª classe</option><option>6.ª classe</option></select>
+<label for="mode">Perfil de utilização</label><select id="mode"><option value="aluno">Aluno — estudar e praticar</option><option value="professor">Professor — preparar aula e avaliação</option></select>
+</section>
+<section id="results" class="panel hidden">
+<h2>2. Conteúdo identificado</h2><div id="meta" class="muted"></div>
+<h3>Síntese inicial</h3><div id="summary"></div>
+<div class="actions"><button id="moreSummary" class="secondary">Actualizar síntese</button><button id="askAI">Aprofundar com VUNONGUE IA</button></div>
+</section>
+<section id="practice" class="panel hidden">
+<h2>3. Actividades de aprendizagem</h2>
+<p class="muted" id="practiceIntro">Actividades construídas a partir do texto extraído.</p>
+<ol id="exercises"></ol>
+<div class="actions"><button id="newExercises" class="secondary">Gerar outras actividades</button><button id="sendTeacher">Preparar ficha para professor</button></div>
+</section>
+<section class="panel">
+<h2>Como funciona o modo híbrido?</h2>
+<p><span class="pill">Offline</span> Depois de a biblioteca de leitura estar disponível no dispositivo, a extracção de texto e as actividades-modelo podem ser processadas localmente. A disponibilidade offline da biblioteca depende de ter sido carregada previamente.</p>
+<p><span class="pill">Online</span> A VUNONGUE IA pode receber uma pergunta e um excerto de contexto para aprofundar a explicação. Esta ligação depende de Internet e das capacidades actualmente instaladas na VUNONGUE IA.</p>
+<p class="muted">Esta versão não envia o PDF inteiro para a IA, não faz OCR de páginas digitalizadas e não guarda documentos permanentemente. O texto é mantido apenas durante a sessão desta página.</p>
+</section>
+<a class="link" href="index.html">← Voltar ao menu principal</a>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+let documentText="",pageCount=0,fileName="";
+const clean=s=>String(s||"").replace(/\s+/g," ").trim();
+function setStatus(s){$("status").textContent=s;}
+function splitSentences(text){return (text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[]).map(clean).filter(s=>s.length>45);}
+function makeSummary(text){
+ const paras=text.split(/\n{2,}/).map(clean).filter(p=>p.length>65);
+ const source=paras.length?paras:splitSentences(text);
+ const chosen=source.slice(0,Math.min(7,source.length));
+ if(!chosen.length)return "Não foi possível identificar texto suficiente para uma síntese.";
+ return chosen.map((s,i)=>(i+1)+". "+(s.length>430?s.slice(0,427)+"…":s)).join("\n\n");
+}
+function makeExercises(text){
+ const sentences=splitSentences(text).filter(s=>s.length<260);
+ const selected=sentences.slice(0,5);
+ const prompts=[
+ "Explica, pelas tuas palavras, a ideia principal deste excerto:",
+ "Identifica dois conceitos ou palavras importantes e explica o seu significado:",
+ "Que exemplo do teu quotidiano pode ajudar a compreender esta matéria?",
+ "Escreve uma pergunta cuja resposta possa ser encontrada neste documento:",
+ "Faz um pequeno resumo do que aprendeste neste trecho:"
+ ];
+ const items=[];
+ prompts.forEach((p,i)=>items.push(p+(selected[i]?"\nExcerto de apoio: “"+selected[i]+"”":"")));
+ if(selected.length)items.push("Localiza no documento uma frase que consideres importante e explica por que motivo a escolheste.");
+ return items;
+}
+function renderExercises(){
+ const list=$("exercises");list.innerHTML="";
+ makeExercises(documentText).forEach(q=>{const li=document.createElement("li");li.textContent=q;list.appendChild(li);});
+ $("practiceIntro").textContent=$("mode").value==="professor"?"Sugestões de actividades para orientar uma aula ou preparar uma ficha. Confirma e adapta as perguntas antes de aplicar.":"Actividades de compreensão baseadas no texto extraído. Consulta o PDF para responder.";
+}
+async function readPDF(file){
+ if(!window.pdfjsLib)throw new Error("A biblioteca de leitura PDF não está disponível. Liga-te à Internet e volta a abrir esta página.");
+ window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+ const bytes=await file.arrayBuffer();const pdf=await window.pdfjsLib.getDocument({data:bytes}).promise;
+ pageCount=pdf.numPages;let all=[];
+ for(let n=1;n<=pageCount;n++){
+  setStatus("A ler página "+n+" de "+pageCount+"…");
+  const page=await pdf.getPage(n);const content=await page.getTextContent();
+  const lines=content.items.map(item=>item.str).filter(Boolean);
+  all.push("\n[Página "+n+"]\n"+lines.join(" "));
+ }
+ return all.join("\n");
+}
+$("pdfFile").addEventListener("change",async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){setStatus("Selecciona um ficheiro PDF válido.");return;}
+ if(file.size>40*1024*1024){setStatus("O ficheiro ultrapassa 40 MB nesta versão. Tenta um PDF mais pequeno ou dividido por capítulos.");return;}
+ fileName=file.name;$("results").classList.add("hidden");$("practice").classList.add("hidden");setStatus("A preparar a leitura…");
+ try{
+  documentText=await readPDF(file);
+  if(documentText.replace(/\s/g,"").length<80)throw new Error("Não foi encontrado texto seleccionável. Este PDF pode ser digitalizado; será necessário OCR.");
+  $("meta").textContent=fileName+" · "+pageCount+" páginas · "+documentText.length.toLocaleString("pt-AO")+" caracteres extraídos";
+  $("summary").textContent=makeSummary(documentText);
+  $("results").classList.remove("hidden");$("practice").classList.remove("hidden");renderExercises();
+  setStatus("Documento lido com sucesso. O texto permanece nesta sessão.");
+ }catch(err){setStatus(err.message||"Não foi possível ler este PDF.");}
+});
+$("moreSummary").addEventListener("click",()=>{$("summary").textContent=makeSummary(documentText);});
+$("newExercises").addEventListener("click",renderExercises);
+function aiPrompt(kind){
+ const grade=$("grade").value,mode=$("mode").value;
+ const excerpt=documentText.slice(0,2600);
+ const instruction=kind==="teacher"?"Actua como assistente de professor do Ensino Primário. Cria uma ficha de avaliação com objectivos, 5 perguntas variadas, cotação sugerida e chave de correcção separada.":"Actua como tutor paciente do Ensino Primário. Explica o conteúdo em linguagem adequada à classe, faz uma síntese organizada e cria 5 exercícios graduados. Apresenta um exercício de cada vez, espera pela resposta do aluno, corrige e explica.";
+ return instruction+" Classe: "+grade+". Perfil: "+mode+". Documento: "+fileName+". Usa apenas o excerto abaixo; se faltar informação, assinala isso e não inventes. Indica as páginas quando disponíveis.\n\nEXCERTO DO PDF:\n"+excerpt;
+}
+function openAI(kind){
+ if(!navigator.onLine){setStatus("Para enviar o contexto à VUNONGUE IA é necessária uma ligação à Internet. Podes continuar a usar as actividades locais.");return;}
+ location.href="ia.html?pergunta="+encodeURIComponent(aiPrompt(kind));
+}
+$("askAI").addEventListener("click",()=>openAI("student"));
+$("sendTeacher").addEventListener("click",()=>openAI("teacher"));
+})();
+</script>
+</body>
+</html>
