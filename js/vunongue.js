@@ -78,7 +78,10 @@ async function searchSchoolLibrary(question){
  const detectedGrade=classMatch?(Number(classMatch[1])||gradeWords[normalize(classMatch[2])]):null;
  const hintedDoc=catalogue.find(d=>q.includes(normalize(d.name)));
  const grade=detectedGrade||(hintedDoc&&hintedDoc.class);
- if(!grade)return {text:"Posso consultar os manuais da biblioteca. Para escolher o livro correcto, indica a classe (1.ª a 6.ª) e, se possível, a disciplina. Exemplo: «Na 4.ª classe, em Matemática, explica as fracções».",source:"Biblioteca escolar · pedido de classe"};
+ if(!grade){
+  if(/\\b(manual|livro|biblioteca|classe)\\b/.test(q))return {text:"Posso consultar os manuais da biblioteca. Para escolher o livro correcto, indica a classe (1.ª a 6.ª) e, se possível, a disciplina. Exemplo: «Na 4.ª classe, em Matemática, explica as fracções».",source:"Biblioteca escolar · pedido de classe"};
+  return null;
+ }
  const subjects=[
   {name:"Matemática",keys:["matematica","mat","conta","numero","frac","multiplica","divis","somar","subtrair","geometria"]},
   {name:"Língua Portuguesa",keys:["portugues","lingua","leitura","gramatica","texto","verbo","substantivo","adjectivo"]},
