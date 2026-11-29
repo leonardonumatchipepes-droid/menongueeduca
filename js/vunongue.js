@@ -94,7 +94,7 @@ async function searchSchoolLibrary(question){
  try{
   window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   $("mode").textContent="A abrir "+doc.name+"…";
-  const pdf=await window.pdfjsLib.getDocument({url:doc.url}).promise;
+  const pdf=await window.pdfjsLib.getDocument({url:doc.url,disableRange:true}).promise;
   const terms=[...new Set(q.split(" ").filter(w=>w.length>3))];
   let best=[],bestScore=0;
   const maxPages=Math.min(pdf.numPages,180);
