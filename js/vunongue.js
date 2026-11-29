@@ -85,7 +85,10 @@ async function searchSchoolLibrary(question){
   {name:"Estudo do Meio",keys:["estudo do meio","meio","familia","comunidade"]},
   {name:"História",keys:["historia","passado","angola","reino"]},
   {name:"Geografia",keys:["geografia","mapa","clima","continente","rio"]},
-  {name:"Educação Moral",keys:["moral","civica","valores","respeito"]}
+  {name:"Educação Moral e Cívica",keys:["educacao moral e civica","moral e civica","civica","cidadania"]},
+  {name:"Educação Moral",keys:["educacao moral","moral","valores","respeito"]},
+  {name:"Educação Física",keys:["educacao fisica","fisica","desporto","exercicio fisico"]},
+  {name:"Educação Plástica",keys:["educacao plastica","plasticas","desenho","pintura"]}
  ];
  const subject=subjects.find(s=>s.keys.some(k=>q.includes(normalize(k))));
  if(!subject)return {text:"Já identifiquei a "+grade+".ª classe. Diz-me também a disciplina para eu procurar no manual certo: Matemática, Língua Portuguesa, Ciências da Natureza ou outra disciplina do teu programa.",source:"Biblioteca escolar · selecção de disciplina"};
