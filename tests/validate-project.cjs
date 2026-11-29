@@ -53,8 +53,11 @@ for (const htmlFile of htmlFiles) {
     const file = localPath(match[1], htmlFile);
     if (file) assert.ok(fs.existsSync(file), "Ligação local quebrada em " + htmlFile + ": " + match[1]);
   }
-  for (const match of html.matchAll(/<script(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/gi)) {
-    if (match[1].trim()) new vm.Script(match[1], { filename: htmlFile + " inline script" });
+  for (const match of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    const attrs = match[1] || "";
+    const type = (attrs.match(/\btype\s*=\s*["']([^"']+)["']/i) || [])[1] || "";
+    if (/\bsrc\s*=/.test(attrs) || (type && !/^(?:text\/javascript|application\/javascript|module|text\/ecmascript)$/i.test(type))) continue;
+    if (match[2].trim()) new vm.Script(match[2], { filename: htmlFile + " inline script" });
   }
 }
 
