@@ -69,12 +69,62 @@ function answer(q){
  const found=knowledgeAnswer(q);if(found)return found;
  return {text:"Ainda não encontrei informação suficiente para responder com segurança. Experimenta reformular a pergunta ou indicar a classe e a disciplina.\n\nNeste momento, tenho acesso à base de conhecimento local instalada, mas não vou inventar uma resposta nem afirmar que consultei manuais que ainda não estão disponíveis neste dispositivo.",source:"Sem fonte local suficiente"};
 }
-form.addEventListener("submit",(event)=>{
+async function searchSchoolLibrary(question){
+ const catalogue=window.ACERVO_PDF;
+ if(!Array.isArray(catalogue)||!catalogue.length)return null;
+ const q=normalize(question);
+ const classMatch=q.match(/\\b([1-6])\\s*(?:a|ª|a classe|ª classe|classe)\\b/);
+ if(!classMatch)return {text:"Posso consultar os manuais da biblioteca. Para escolher o livro correcto, indica a classe (1.ª a 6.ª) e, se possível, a disciplina. Exemplo: «Na 4.ª classe, em Matemática, explica as fracções».",source:"Biblioteca escolar · pedido de classe"};
+ const grade=Number(classMatch[1]);
+ const subjects=[
+  {name:"Matemática",keys:["matematica","mat","conta","numero","frac","multiplica","divis","somar","subtrair","geometria"]},
+  {name:"Língua Portuguesa",keys:["portugues","lingua","leitura","gramatica","texto","verbo","substantivo","adjectivo"]},
+  {name:"Ciências da Natureza",keys:["ciencia","natureza","planta","animal","corpo","agua","ambiente","saude"]},
+  {name:"Estudo do Meio",keys:["estudo do meio","meio","familia","comunidade"]},
+  {name:"História",keys:["historia","passado","angola","reino"]},
+  {name:"Geografia",keys:["geografia","mapa","clima","continente","rio"]},
+  {name:"Educação Moral",keys:["moral","civica","valores","respeito"]}
+ ];
+ const subject=subjects.find(s=>s.keys.some(k=>q.includes(normalize(k))));
+ if(!subject)return {text:"Já identifiquei a "+grade+".ª classe. Diz-me também a disciplina para eu procurar no manual certo: Matemática, Língua Portuguesa, Ciências da Natureza ou outra disciplina do teu programa.",source:"Biblioteca escolar · selecção de disciplina"};
+ const candidates=catalogue.filter(d=>d.class===grade&&normalize(d.subject)===normalize(subject.name)).sort((a,b)=>(a.kind==="manual"?0:1)-(b.kind==="manual"?0:1));
+ if(!candidates.length)return {text:"Não encontrei um manual identificado de "+subject.name+" para a "+grade+".ª classe na biblioteca. Posso procurar nos programas curriculares disponíveis, se quiseres.",source:"Biblioteca escolar · sem correspondência exacta"};
+ if(!window.pdfjsLib)return {text:"Encontrei o documento "+candidates[0].name+", mas o leitor PDF ainda não está disponível. Liga-te à Internet e tenta novamente.",source:"Biblioteca escolar · "+candidates[0].name};
+ const doc=candidates[0];
+ try{
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  $("mode").textContent="A abrir "+doc.name+"…";
+  const pdf=await window.pdfjsLib.getDocument({url:doc.url}).promise;
+  const terms=[...new Set(q.split(" ").filter(w=>w.length>3))];
+  let best=[],bestScore=0;
+  const maxPages=Math.min(pdf.numPages,180);
+  for(let p=1;p<=maxPages;p++){
+   const page=await pdf.getPage(p);const content=await page.getTextContent();
+   const text=content.items.map(x=>x.str).join(" ").replace(/\\s+/g," ").trim();
+   if(!text)continue;
+   const sentences=(text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[text]);
+   for(const sentence of sentences){
+    const normalized=normalize(sentence);let score=0;
+    for(const term of terms)if(normalized.includes(term))score++;
+    if(score>bestScore){bestScore=score;best=[{page:p,text:sentence.trim()}];}
+    else if(score===bestScore&&score>0&&best.length<5)best.push({page:p,text:sentence.trim()});
+   }
+   if(p%15===0)$("mode").textContent="A procurar no manual · página "+p+"/"+maxPages;
+  }
+  if(!best.length)return {text:"Consultei o manual "+doc.name+" da "+grade+".ª classe, mas não encontrei um excerto suficientemente relacionado com a pergunta. Tenta indicar o nome do capítulo ou reformular a pergunta.",source:"Manual consultado · "+doc.name};
+  return {text:"Encontrei estes excertos no manual "+doc.name+" ("+subject.name+", "+grade+".ª classe):\\n\\n"+best.map(x=>"Página "+x.page+": "+x.text).join("\\n\\n")+"\\n\\nPosso agora explicar estes trechos e criar exercícios com base neles. Se a pergunta exigir uma interpretação que não esteja explícita no excerto, vou assinalar essa limitação.",source:"Biblioteca do Menongue Educa · "+doc.name+" · páginas "+best.map(x=>x.page).join(", ")};
+ }catch(err){return {text:"Encontrei "+doc.name+" na biblioteca, mas não consegui abrir o PDF. Verifica a ligação à Internet ou se o documento já foi guardado para utilização offline.",source:"Biblioteca escolar · erro de leitura"};}
+}
+form.addEventListener("submit",async(event)=>{
  event.preventDefault();const q=input.value.trim();if(!q)return;
  addMessage(q,"user");input.value="";send.disabled=true;
- $("mode").textContent="A pesquisar no dispositivo…";
- try{const result=answer(q);addMessage(result.text,"bot",result.source);$("mode").textContent=navigator.onLine?"Motor local pronto · também podes continuar offline":"Modo sem Internet · motor local activo";}
- catch(err){addMessage("Ocorreu um erro ao processar a pergunta. Tenta novamente.","bot","Motor local");$("mode").textContent="Motor local pronto";}
+ $("mode").textContent="A pesquisar na biblioteca e no dispositivo…";
+ try{
+  const library=await searchSchoolLibrary(q);
+  const result=library||answer(q);
+  addMessage(result.text,"bot",result.source);
+  $("mode").textContent=navigator.onLine?"Consulta concluída · biblioteca e motor local disponíveis":"Modo sem Internet · apenas documentos já guardados e funções locais";
+ }catch(err){addMessage("Ocorreu um erro ao consultar a biblioteca. Tenta novamente.","bot","VUNONGUE IA");$("mode").textContent="Motor local pronto";}
  finally{send.disabled=false;input.focus();}
 });
 document.querySelectorAll("[data-q]").forEach(btn=>btn.addEventListener("click",()=>{input.value=btn.dataset.q;form.requestSubmit();}));
