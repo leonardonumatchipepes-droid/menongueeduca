@@ -1,4 +1,4 @@
-const CACHE_NAME = "menongue-lite-v8";
+const CACHE_NAME = "menongue-lite-v9";
 const PDF_CACHE = "pdf-cache-v1";
 
 // 🔹 Apenas arquivos essenciais (APP leve)
@@ -61,6 +61,23 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  // 📖 PDF.js: guarda a biblioteca e o worker após a primeira utilização online
+  if (request.url.includes("cdnjs.cloudflare.com/ajax/libs/pdf.js/")) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request);
+      try {
+        const fresh = await fetch(request);
+        if (fresh && fresh.ok) await cache.put(request, fresh.clone());
+        return fresh;
+      } catch (error) {
+        if (cached) return cached;
+        throw error;
+      }
+    })());
+    return;
+  }
+
   // 🔵 Para o resto (APP)
   event.respondWith(
     caches.match(request).then(response => {
@@ -86,7 +103,7 @@ async function handlePDF(request) {
     const response = await fetch(request);
     
     // 💾 Guarda no cache
-    cache.put(request, response.clone());
+    await cache.put(request, response.clone());
 
     return response;
 
