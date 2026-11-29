@@ -91,7 +91,7 @@ async function searchSchoolLibrary(question){
   {name:"Educação Física",keys:["educacao fisica","fisica","desporto","exercicio fisico"]},
   {name:"Educação Plástica",keys:["educacao plastica","plasticas","desenho","pintura"]}
  ];
- const mathProblemSignal=/\\b(dobro|metade|terca parte|quarta parte|frac|lapis|operacao|calcular|repartir|multiplic|divis|somar|subtrair|numero|numeros|problema matematico|quantos|quantas)\\b/.test(q) || /\\d+\\s*(?:mais|menos|vezes|dividido|multiplicado)\\b/.test(q);
+ const mathProblemSignal=/\b(dobro|metade|terca parte|quarta parte|frac|lapis|operacao|calcular|repartir|multiplic|divis|somar|subtrair|numero|numeros|problema matematico|quantos|quantas)\b/.test(q) || /\d+\s*(?:mais|menos|vezes|dividido|multiplicado)\b/.test(q);
  const subject=hintedDoc?{name:hintedDoc.subject}:(mathProblemSignal?{name:"Matemática"}:subjects.find(s=>s.keys.some(k=>q.includes(normalize(k)))));
  if(!subject)return {text:"Já identifiquei a "+grade+".ª classe. Diz-me também a disciplina para eu procurar no manual certo: Matemática, Língua Portuguesa, Ciências da Natureza ou outra disciplina do teu programa.",source:"Biblioteca escolar · selecção de disciplina"};
  const candidates=hintedDoc?[hintedDoc]:catalogue.filter(d=>d.class===grade&&normalize(d.subject)===normalize(subject.name)).sort((a,b)=>(a.kind==="manual"?0:1)-(b.kind==="manual"?0:1));
