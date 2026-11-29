@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-AO">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#356b9b"><title>Estudar Sozinho — Menongue Educa</title>
+<link rel="stylesheet" href="estilo-estudantil.css?v=2">
+<style>
+body{margin:0;background:#fbfaf5;color:#344252;font-family:Arial,sans-serif}
+header{padding:20px 16px;text-align:center;background:#356b9b;color:white}
+header h1{margin:0 0 6px;font-size:1.5rem}header p{margin:0;font-size:.95rem}
+main{width:min(900px,94%);margin:20px auto 36px}
+.painel{background:white;border:1px solid #e5e9e5;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 4px 14px #304a5c10}
+label{display:block;font-weight:700;margin:12px 0 6px}
+select,input{width:100%;padding:12px;border:1px solid #d7e0e3;border-radius:10px;font:inherit;background:#fff;color:#344252}
+button,.link{display:inline-block;border:0;border-radius:10px;padding:12px 16px;background:#356b9b;color:white;text-decoration:none;font-weight:700;cursor:pointer;margin-top:12px}
+button.secondary{background:#6b9b78}.muted{color:#718096;font-size:.9rem}
+#lesson h2{color:#285579;margin-top:0}#lesson h3{color:#356b9b}
+.answer{margin-top:10px;padding:12px;border-radius:10px;background:#f3f7f2;display:none}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.steps span{background:#e8f1e8;padding:7px 10px;border-radius:20px;font-size:.82rem}
+@media(max-width:600px){.painel{padding:14px}header h1{font-size:1.25rem}}
+</style>
+</head>
+<body>
+<header><h1>📖 ESTUDAR SOZINHO</h1><p>Aprende ao teu ritmo, pratica e pede ajuda à VUNONGUE IA.</p></header>
+<main>
+<section class="painel">
+<h2>Escolhe o que queres aprender</h2>
+<p class="muted">Selecciona a tua classe, a disciplina e o tema. Vais receber uma explicação simples e um exercício para resolver.</p>
+<label for="classe">A minha classe</label><select id="classe"><option value="1">1.ª classe</option><option value="2">2.ª classe</option><option value="3">3.ª classe</option><option value="4">4.ª classe</option><option value="5">5.ª classe</option><option value="6">6.ª classe</option></select>
+<label for="disciplina">Disciplina</label><select id="disciplina"><option value="matematica">Matemática</option><option value="portugues">Língua Portuguesa</option><option value="ciencias">Ciências da Natureza</option></select>
+<label for="tema">Tema</label><select id="tema"></select>
+<button id="abrir" type="button">Começar a estudar</button>
+</section>
+<section id="lesson" class="painel" aria-live="polite"><h2>🌱 A tua aprendizagem começa aqui</h2><p>Escolhe a classe, a disciplina e o tema. Depois carrega em «Começar a estudar».</p></section>
+<a class="link" href="index.html">← Voltar ao menu principal</a>
+</main>
+<script>
+const conteudos={
+matematica:[
+["Números e ordem","Os números representam quantidades. Podemos contar, comparar e ordenar do menor para o maior.","Escreve os números 4, 2 e 7 por ordem crescente."],
+["Adição","Adicionar é juntar quantidades. O sinal da adição é +.","Tens 12 lápis e recebes mais 5. Quantos lápis tens agora?"],
+["Subtracção","Subtrair é retirar uma quantidade de outra. O sinal é −.","Tinham 18 livros e foram emprestados 6. Quantos ficaram?"],
+["Multiplicação","Multiplicar é somar parcelas iguais várias vezes.","Há 4 caixas com 3 cadernos cada. Quantos cadernos há ao todo?"],
+["Divisão","Dividir é repartir uma quantidade em partes iguais.","Reparte 20 rebuçados igualmente por 5 crianças. Quantos recebe cada uma?"],
+["Fracções","Uma fracção representa uma ou mais partes iguais de um todo. Em 1/2, o todo foi dividido em duas partes iguais.","Uma pizza foi dividida em 4 partes iguais. Se comeres 1 parte, que fracção comeste?"],
+["Medidas","Medimos comprimentos, massas e capacidades com unidades como metro, quilograma e litro.","Qual é a unidade mais adequada para medir a distância entre duas localidades: centímetro ou quilómetro?"],
+["Geometria","As figuras geométricas têm formas e propriedades. O triângulo tem 3 lados e o quadrado tem 4 lados iguais.","Quantos lados e vértices tem um rectângulo?"],
+["Problemas matemáticos","Para resolver um problema, lê com atenção, identifica os dados, escolhe a operação e confirma a resposta.","A Maria tinha 25 Kz e recebeu mais 30 Kz. Quanto dinheiro tem agora?"]
+],
+portugues:[
+["Alfabeto e letras","O alfabeto da língua portuguesa tem 26 letras. As letras podem ser vogais ou consoantes.","Escreve as cinco vogais."],
+["Sílabas","As palavras podem ser divididas em sílabas, que são partes pronunciadas numa emissão de voz.","Separa em sílabas a palavra 'boneca'."],
+["Leitura e compreensão","Compreender um texto é descobrir o que ele diz, identificar as personagens, as acções e as ideias principais.","Lê: 'O Paulo foi à escola de manhã.' Quem foi à escola e quando?"],
+["Substantivo","O substantivo é a palavra que dá nome a pessoas, animais, lugares, objectos e sentimentos.","Identifica os substantivos: 'A menina levou o livro para a escola.'"],
+["Verbo","O verbo indica uma acção, um estado ou um acontecimento. Exemplo: estudar, ser, chover.","Identifica o verbo na frase: 'Os alunos estudam Matemática.'"],
+["Adjectivo","O adjectivo atribui uma característica ao substantivo. Exemplo: casa grande, flor bonita.","Qual é o adjectivo na frase: 'O menino inteligente leu.'?"],
+["Singular e plural","O singular indica um só elemento; o plural indica mais de um. Exemplo: livro/livros.","Escreve no plural: 'A árvore é bonita.'"],
+["Pontuação","O ponto final termina uma frase declarativa; a interrogação indica pergunta e a exclamação pode indicar emoção.","Que sinal colocas no fim desta pergunta: 'Como te chamas' ?"],
+["Produção de frases","Uma frase transmite uma ideia completa e começa, normalmente, com letra maiúscula.","Escreve uma frase sobre a tua escola."]
+],
+ciencias:[
+["Seres vivos e não vivos","Os seres vivos nascem, crescem, alimentam-se, reproduzem-se e morrem. Pedras e água não são seres vivos.","Indica dois seres vivos que encontras perto de casa."],
+["Corpo humano e sentidos","O corpo humano tem órgãos e sistemas. Os cinco sentidos ajudam-nos a conhecer o ambiente.","Qual é o órgão que usamos principalmente para ouvir?"],
+["Alimentação e saúde","Uma alimentação variada, água potável, higiene e actividade física ajudam a manter a saúde.","Indica dois alimentos que contribuem para uma alimentação saudável."],
+["Plantas","As plantas precisam de água, luz, ar e nutrientes. As raízes absorvem água e ajudam a fixá-las no solo.","Que parte da planta absorve água do solo?"],
+["Animais","Os animais podem viver na água, na terra ou em ambos os ambientes. Também podem ser herbívoros, carnívoros ou omnívoros.","Como se chama um animal que se alimenta principalmente de plantas?"],
+["Água e ambiente","A água é essencial à vida. Devemos poupar água e evitar poluir rios, lagos e nascentes.","Indica uma forma de poupar água em casa."],
+["Solo e ar","O solo sustenta muitas plantas e o ar é uma mistura de gases necessária à vida de muitos seres vivos.","Porque devemos evitar deitar lixo no solo?"],
+["Sol, Terra e Lua","A Terra é o planeta onde vivemos. A Lua é o seu satélite natural e o Sol é uma estrela.","Qual é o nome do satélite natural da Terra?"],
+["Estados da água","A água pode apresentar-se nos estados sólido, líquido e gasoso: gelo, água e vapor.","Em que estado se encontra a água quando se transforma em gelo?"]
+]};
+const classe=document.getElementById("classe"),disciplina=document.getElementById("disciplina"),tema=document.getElementById("tema"),lesson=document.getElementById("lesson");
+function carregarTemas(){tema.innerHTML="";conteudos[disciplina.value].forEach((t,i)=>{const o=document.createElement("option");o.value=i;o.textContent=t[0];tema.appendChild(o);});}
+disciplina.addEventListener("change",carregarTemas);carregarTemas();
+document.getElementById("abrir").addEventListener("click",()=>{
+ const t=conteudos[disciplina.value][Number(tema.value)],c=classe.value;
+ lesson.innerHTML="";
+ const h=document.createElement("h2");h.textContent="📘 "+t[0]+" — "+c+".ª classe";lesson.appendChild(h);
+ const p=document.createElement("p");p.textContent=t[1];lesson.appendChild(p);
+ const steps=document.createElement("div");steps.className="steps";["1. Aprende","2. Pratica","3. Aprofunda"].forEach(x=>{const s=document.createElement("span");s.textContent=x;steps.appendChild(s)});lesson.appendChild(steps);
+ const h3=document.createElement("h3");h3.textContent="✏️ Vamos praticar";lesson.appendChild(h3);
+ const q=document.createElement("p");q.textContent=t[2];lesson.appendChild(q);
+ const input=document.createElement("input");input.id="resposta";input.placeholder="Escreve aqui a tua resposta";input.setAttribute("aria-label","A tua resposta");lesson.appendChild(input);
+ const check=document.createElement("button");check.className="secondary";check.textContent="Ver a minha resposta";lesson.appendChild(check);
+ const result=document.createElement("div");result.className="answer";result.id="resultado";lesson.appendChild(result);
+ check.addEventListener("click",()=>{result.style.display="block";result.textContent="Muito bem por tentares! Compara a tua resposta com a explicação ou pede à VUNONGUE IA para te orientar. A resposta pode variar conforme a forma de resolver.";});
+ const ai=document.createElement("a");ai.className="link";ai.href="ia.html?pergunta="+encodeURIComponent("Sou aluno da "+c+".ª classe. Estou a estudar "+disciplina.options[disciplina.selectedIndex].text+"; tema: "+t[0]+". Explica-me este tema de forma simples e ajuda-me a resolver este exercício: "+t[2]);ai.textContent="🤖 Quero aprofundar com a VUNONGUE IA";lesson.appendChild(ai);
+});
+</script>
+</body></html>
