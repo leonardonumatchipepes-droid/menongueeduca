@@ -45,7 +45,7 @@ self.addEventListener("activate", event => {
           .filter(key => key !== CACHE_NAME && key !== PDF_CACHE)
           .map(key => caches.delete(key))
       )
-    )
+    ).then(() => self.clients.claim())
   );
 });
 
@@ -82,10 +82,10 @@ async function handlePDF(request) {
   try {
     // 🌐 Baixa da internet
     const response = await fetch(request);
-    
-    // 💾 Guarda no cache
-    await cache.put(request, response.clone());
+    if (!response.ok) return response;
 
+    // 💾 Guarda no cache apenas PDFs recebidos correctamente
+    await cache.put(request, response.clone());
     return response;
 
   } catch (error) {
